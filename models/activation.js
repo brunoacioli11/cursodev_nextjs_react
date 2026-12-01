@@ -101,7 +101,7 @@ async function markTokenAsUsed(tokenId) {
 }
 
 async function activateUserByUserId(userId) {
-  const createSessionsFeature = ["create:session"];
+  const createSessionsFeature = ["create:session", "read:session"];
   const activatedUser = await user.setFeatures(userId, createSessionsFeature);
   return activatedUser;
 }

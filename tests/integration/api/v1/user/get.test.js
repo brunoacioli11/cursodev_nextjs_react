@@ -10,12 +10,29 @@ beforeAll(async () => {
 });
 
 describe("GET to /api/v1/user", () => {
+  describe("Anonymous user", () => {
+    test("Retrieving the endpoint", async () => {
+      const response = await fetch(`http://localhost:3000/api/v1/user`);
+
+      expect(response.status).toBe(403);
+
+      const responseBody = await response.json();
+      expect(responseBody).toEqual({
+        name: "ForbiddenError",
+        message: "You don't have permission to execute this action",
+        action: `Check if your user has the feature read:session`,
+        status_code: 403,
+      });
+    });
+  });
+
   describe("Default user", () => {
     test("With valid session", async () => {
       const userCreated = await orchestrator.createUser({
         username: "UserWithValidSession",
       });
 
+      const activatedUser = await orchestrator.activateUser(userCreated);
       const sessionCreated = await orchestrator.createSession(userCreated.id);
 
       const response = await fetch(`http://localhost:3000/api/v1/user`, {
@@ -39,9 +56,9 @@ describe("GET to /api/v1/user", () => {
         username: userCreated.username,
         email: userCreated.email,
         password: userCreated.password,
-        features: ["read:activation_token"],
+        features: ["create:session", "read:session"],
         created_at: userCreated.created_at.toISOString(),
-        updated_at: userCreated.updated_at.toISOString(),
+        updated_at: activatedUser.updated_at.toISOString(),
       });
 
       expect(uuidVersion(responseBody.id)).toBe(4);
@@ -85,6 +102,7 @@ describe("GET to /api/v1/user", () => {
         username: "UserAboutToExpire",
       });
 
+      const activatedUser = await orchestrator.activateUser(userCreated);
       const sessionCreated = await orchestrator.createSession(userCreated.id);
 
       jest.useRealTimers();
