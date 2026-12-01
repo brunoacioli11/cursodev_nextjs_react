@@ -1,6 +1,7 @@
 import * as cookie from "cookie";
 import session from "@/models/session";
 import user from "@/models/user";
+import authorization from "@/models/authorization";
 import {
   InternalServerError,
   MethodNotAllowedError,
@@ -97,7 +98,7 @@ function canRequest(feature) {
   return function canRequestMiddleware(request, response, next) {
     const userTryingToRequest = request.context.user;
 
-    if (userTryingToRequest.features.includes(feature)) {
+    if (authorization.can(userTryingToRequest, feature)) {
       return next();
     }
 

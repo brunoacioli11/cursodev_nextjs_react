@@ -1,7 +1,10 @@
 import { createRouter } from "next-connect";
 import controller from "@/infra/controller.js";
 import authentication from "@/models/authentication";
+import authorization from "@/models/authorization";
 import session from "@/models/session";
+
+import { ForbiddenError } from "@/infra/errors";
 
 const router = createRouter();
 
@@ -18,6 +21,13 @@ async function postHandler(request, response) {
     userInputValues.email,
     userInputValues.password,
   );
+
+  if (!authorization.can(authenticatedUser, "create:session")) {
+    throw new ForbiddenError({
+      message: "You don't have permission to log in.",
+      action: "Contact the support if you believe it's an error.",
+    });
+  }
   const newSession = await session.create(authenticatedUser.id);
 
   controller.setSessionCookie(newSession.token, response);
