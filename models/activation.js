@@ -1,8 +1,9 @@
 import email from "@/infra/email";
 import database from "@/infra/database";
 import webServer from "@/infra/webserver";
-import { NotFoundError } from "@/infra/errors";
+import { NotFoundError, ForbiddenError } from "@/infra/errors";
 import user from "@/models/user";
+import authorization from "./authorization";
 
 const EXPIRATION_IN_MILLISECONDS = 60 * 15 * 1000;
 async function create(userId) {
@@ -101,7 +102,19 @@ async function markTokenAsUsed(tokenId) {
 }
 
 async function activateUserByUserId(userId) {
-  const createSessionsFeature = ["create:session", "read:session"];
+  const userToActivate = await user.findOneById(userId);
+  if (!authorization.can(userToActivate, "read:activation_token")) {
+    throw new ForbiddenError({
+      message: "You don't have permission to validate the token",
+      action: "Contact the support",
+    });
+  }
+  const createSessionsFeature = [
+    "create:session",
+    "read:session",
+    "update:user",
+  ];
+
   const activatedUser = await user.setFeatures(userId, createSessionsFeature);
   return activatedUser;
 }
@@ -112,6 +125,7 @@ const activation = {
   findOneValidById,
   markTokenAsUsed,
   activateUserByUserId,
+  EXPIRATION_IN_MILLISECONDS,
 };
 
 export default activation;

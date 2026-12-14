@@ -55,8 +55,7 @@ describe("GET to /api/v1/user", () => {
         id: userCreated.id,
         username: userCreated.username,
         email: userCreated.email,
-        password: userCreated.password,
-        features: ["create:session", "read:session"],
+        features: ["create:session", "read:session", "update:user"],
         created_at: userCreated.created_at.toISOString(),
         updated_at: activatedUser.updated_at.toISOString(),
       });
