@@ -101,7 +101,7 @@ describe("GET to /api/v1/user", () => {
         username: "UserAboutToExpire",
       });
 
-      const activatedUser = await orchestrator.activateUser(userCreated);
+      await orchestrator.activateUser(userCreated);
       const sessionCreated = await orchestrator.createSession(userCreated.id);
 
       jest.useRealTimers();
