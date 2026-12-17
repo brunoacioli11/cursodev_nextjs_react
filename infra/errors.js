@@ -101,8 +101,28 @@ export class UnauthorizedError extends Error {
       cause,
     });
     this.name = "UnauthorizedError";
-    this.action = action || "Log in ontinue";
+    this.action = action || "Log in to continue";
     this.statusCode = 401;
+  }
+
+  toJSON() {
+    return {
+      name: this.name,
+      message: this.message,
+      action: this.action,
+      status_code: this.statusCode,
+    };
+  }
+}
+
+export class ForbiddenError extends Error {
+  constructor({ cause, message, action }) {
+    super(message || "Access denied", {
+      cause,
+    });
+    this.name = "ForbiddenError";
+    this.action = action || "Check the necessary features before continuing";
+    this.statusCode = 403;
   }
 
   toJSON() {
